@@ -45,7 +45,6 @@ flutter build apk --release      # build/app/outputs/flutter-apk/app-release.apk
 ## AI가 만든 코드에서 직접 판단해 고친 부분
 
 - Flutter가 요구하는 Gradle 버전(9.3.1)보다 프로젝트의 Gradle(8.12.0)이 낮아 release 빌드가 실패했습니다. 버전만 올리면 AGP·Kotlin 버전이 어긋날 수 있어서, `android/` 폴더를 현재 Flutter 버전으로 다시 생성하고 `INTERNET` 권한을 다시 추가했습니다.
-- TODO: 실행하면서 고친 버그나 AI 제안을 바꾼 것이 있으면 사실대로 추가
 
 ## 직접 확인한 것
 
