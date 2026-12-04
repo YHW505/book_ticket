@@ -27,24 +27,21 @@ bookticket/
 │   └── package.json
 └── README.md
 
-2. 실행 및 빌드 방법
+## 2. 실행 및 빌드 방법
 디렉터리 이동 및 의존성 설치
 
-Bash
 cd frontend
 npm install
 로컬 개발 서버 실행
 
-Bash
 npm run dev
 프로덕션 빌드 및 GitHub Pages 배포
 
-Bash
 npm run build
 npm run deploy
 
 
-3. 한 것 / 못 한 것
+## 3. 한 것 / 못 한 것
 구현 완료 (한 것)
 메인 화면: 지금 인기 티켓(GET /v1/tickets/popular) 1~6위 가로 스크롤 리스트 및 상태 배지(판매 중, 매진, 오픈 예정) 표시, 전체 티켓(GET /v1/tickets) 카테고리 필터(전체, 콘서트, 뮤지컬, 전시, 스포츠) 및 nextCursor 기반 더 보기 페이지네이션 구현
 
@@ -61,7 +58,7 @@ npm run deploy
 
 과제 안내에 따라 모바일 폭(최대 430px) 화면만 구현했으며, PC 전용 와이드 레이아웃은 별도로 만들지 않았습니다.
 
-4. AI가 만든 코드에서 직접 판단해 고친 부분
+## 4. AI가 만든 코드에서 직접 판단해 고친 부분
 비로그인 예약 시도 후 복귀 시 선택 상태 유지: 로그인 후 단순 경로 복귀만 하면 선택한 회차와 매수가 초기화되어, location.state에 returnTo와 함께 draft(showId, quantity)를 넘겨 상세 화면 복귀 시 선택 상태가 유지되도록 수정했습니다.
 
 토큰 갱신 중복 요청 방지: 401 TOKEN_EXPIRED 발생 시 리프레시 토큰 로테이션 특성을 고려해 진행 중인 갱신 요청을 단일 refreshPromise로 묶어 중복 호출을 막았습니다.
@@ -70,7 +67,7 @@ UTC → KST 변환 안정화: 사용자 기기 타임존과 무관하게 일관�
 
 JSX / Tailwind CSS v4 / GitHub Pages 라우팅 정합성 수정: 프로젝트가 .jsx 기반인 점에 맞춰 컴포넌트를 변환하고, vite.config.js에 @tailwindcss/vite 연동, HashRouter import 누락 수정, base: '/book_ticket/' 설정을 적용했습니다.
 
-5. 직접 확인한 것
+## 5. 직접 확인한 것
 환경: Chrome 데스크톱 브라우저(모바일 뷰포트 확인 포함) 및 GitHub Pages 배포 주소(https://yhw505.github.io/book_ticket/)
 
 확인 내역: 메인 인기·전체 티켓 조회 및 카테고리 필터·더 보기 동작, 비로그인 상태에서 티켓 상세 → 회차/매수 선택 → 예약하기 → 회원가입(000000 인증) → 원래 티켓 상세 복귀 후 예약 완료 → 내 예약 목록 조회 및 로그아웃 흐름을 직접 눌러 확인했습니다.
