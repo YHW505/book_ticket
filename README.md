@@ -1,17 +1,56 @@
-# bookticket
+# TICKET. 티켓 예약 앱 (Flutter)
 
-A new Flutter project.
+공연·전시 티켓을 예약하는 Android 앱입니다. 백엔드는 만들지 않고 제공된 API(`https://ticket.recruit.kayple.com`)를 그대로 사용합니다.
 
-## Getting Started
+> 이번 과제에서는 **Flutter 앱만** 구현했습니다. React 웹은 만들지 못했습니다.
 
-This project is a starting point for a Flutter application.
+## 실행, 빌드 방법
 
-A few resources to get you started if this is your first Flutter project:
+`pubspec.yaml`이 있는 Flutter 프로젝트 폴더에서 실행합니다.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter pub get
+flutter run                      # 연결된 Android 기기/에뮬레이터
+flutter build apk --release      # build/app/outputs/flutter-apk/app-release.apk
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# book_ticket
+- `android/app/src/main/AndroidManifest.xml`에 `INTERNET` 권한이 필요합니다.
+- 사용 패키지: `http`, `shared_preferences`
+- 상태 관리: `setState` + `ChangeNotifier` (규모와 시간을 고려해 별도 라이브러리는 쓰지 않았습니다)
+
+## 구현한 것
+
+- **메인**: 인기 티켓(`/v1/tickets/popular`), 전체 티켓 목록(카테고리 필터, 커서 페이지네이션, 당겨서 새로고침)
+- **티켓 상세**: 회차·매수 선택, 총 결제 금액 계산(매수는 `maxPerOrder`와 회차 잔여 좌석 중 작은 값까지)
+- **로그인 후 복귀**: 비로그인 상태에서 예약하기를 누르면 로그인 화면으로 이동하고, 로그인·회원가입을 마치면 보던 티켓 상세로 돌아와 고른 회차·매수가 그대로 유지됩니다.
+- **회원가입**: 연락처 문자 인증, 재요청 30초 대기, 인증번호 3분 카운트다운, 아이디 자동 중복 확인, 입력값 검증과 서버 `fields` 오류 표시
+- **로그인/로그아웃**, 토큰 자동 갱신
+- **예약 완료**, **내 예약** 목록
+
+## 실서비스처럼 신경 쓴 부분
+
+- **느리거나 실패하는 API**: 요청마다 10초 타임아웃, 로딩·오류·"다시 시도" 화면. 인기 티켓과 목록은 따로 불러와서 한쪽이 실패해도 나머지는 정상 표시
+- **자동 재시도**: `503`, `504`는 서버가 처리하지 않은 것이므로 재시도하고, `429`는 `Retry-After`만큼 기다린 뒤 재시도. 타임아웃·네트워크 오류는 GET이거나 `Idempotency-Key`가 있는 요청만 재시도
+- **중복 예약 방지**: 예약 요청에 `Idempotency-Key`를 붙이고, 같은 선택으로 재시도할 때는 같은 키를 사용. 응답을 못 받은 경우에도 다시 눌러도 중복 예약되지 않음. 회차·매수를 바꾸면 새 키 사용. 예약 중에는 버튼을 막음
+- **토큰 관리**: `TOKEN_EXPIRED` 시 리프레시 토큰으로 갱신 후 원래 요청을 재시도. 동시에 여러 요청이 만료되어도 갱신은 한 번만 수행. 갱신 실패 시 로그아웃 처리
+- **티켓/회차 상태**: 매진·오픈 예정 티켓은 예약 버튼 비활성화, 오픈 예정은 오픈 시각 표시, 회차별 잔여 좌석 표시
+- **예약 실패 처리**: `SOLD_OUT`, `NOT_ENOUGH_SEATS`, `NOT_ON_SALE_YET`, `SHOW_NOT_FOUND` 안내 후 상세 정보 새로고침
+- **표시 규칙**: UTC 시각을 한국 시각으로 변환, 0원은 "무료", 포스터가 `null`이거나 로드에 실패하면 대체 아이콘
+
+## 못 한 것
+
+- **React 웹** (미구현, 배포 없음)
+- 예약 취소 (과제에서 선택 사항)
+
+## AI가 만든 코드에서 직접 판단해 고친 부분
+
+- Flutter가 요구하는 Gradle 버전(9.3.1)보다 프로젝트의 Gradle(8.12.0)이 낮아 release 빌드가 실패했습니다. 버전만 올리면 AGP·Kotlin 버전이 어긋날 수 있어서, `android/` 폴더를 현재 Flutter 버전으로 다시 생성하고 `INTERNET` 권한을 다시 추가했습니다.
+- TODO: 실행하면서 고친 버그나 AI 제안을 바꾼 것이 있으면 사실대로 추가
+
+## 직접 확인한 것
+
+- 기기: TODO (예: 기기 이름, Android 버전, debug / release APK 중 무엇인지)
+- **로그인**: 아이디·비밀번호로 로그인되는 것을 확인
+- **예매**: 티켓 상세에서 회차·매수를 골라 예약하고, 예약 완료 화면까지 확인
+
+확인하지 못한 것: 회원가입 문자 인증 흐름, 매진·오픈 예정 티켓, 오류·재시도 화면, 토큰 만료 후 갱신
